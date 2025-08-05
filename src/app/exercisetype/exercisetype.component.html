@@ -1,0 +1,188 @@
+<dx-select-box
+  [items]="statusFilterOptions"
+  [(value)]="selectedStatus"
+  displayExpr="text"
+  valueExpr="value"
+  (onValueChanged)="applyStatusFilter()"
+  style="width: 200px; margin-bottom: 10px;"
+  placeholder="Filter"
+></dx-select-box>
+
+<dx-data-grid
+  [dataSource]="filteredExerciseNames"
+  [showBorders]="true"
+  [editing]="{
+    mode: 'popup',
+    allowAdding: true,
+    allowUpdating: true,
+    allowDeleting: true
+  }"
+  (onRowInserting)="onAdd($event)"
+  (onRowUpdating)="onEdit($event)"
+  (onRowRemoving)="onDelete($event)"
+>
+
+  <dxi-column
+    dataField="exerciseTypeId"
+    caption="Exercise Type"
+    alignment="center"
+    [lookup]="{
+      dataSource: exerciseTypes,
+      valueExpr: 'exerciseTypeId',
+      displayExpr: 'exerciseTypeName'
+    }"
+  ></dxi-column>
+
+  <dxi-column
+    dataField="exerciseNamee"
+    caption="Exercise Name"
+    alignment="center"
+
+  ></dxi-column>
+
+  <dxi-column
+    dataField="exerciseCode"
+    caption="Exercise Code"
+    dataType="number"
+    alignment="center"
+
+  ></dxi-column>
+
+  <dxi-column
+    dataField="dateAdded"
+    caption="Date"
+    dataType="date"
+    format="dd/MM/yyyy"
+    alignment="center"
+  ></dxi-column>
+
+  <dxi-column
+    dataField="isActive"
+    caption="Is Active"
+    dataType="boolean"
+    alignment="center"
+  ></dxi-column>
+
+
+  <dxo-editing
+    mode="popup"
+    [allowAdding]="true"
+    [allowUpdating]="true"
+    [allowDeleting]="true"
+  >
+    <dxo-popup
+      title="Exercise Name Details"
+      [showTitle]="true"
+      [width]="500"
+      [height]="450"
+    ></dxo-popup>
+
+    <dxo-texts
+      addRow="Add Exercise Name"
+      updateRow="Update Exercise Name"
+      deleteRow="Delete Exercise Name"
+    ></dxo-texts>
+
+    <!-- <dxo-form [colCount]="1">
+      <dxi-item
+        dataField="exerciseTypeId"
+        editorType="dxSelectBox"
+        [editorOptions]="{
+          dataSource: exerciseTypes,
+          valueExpr: 'exerciseTypeId',
+          displayExpr: 'exerciseTypeName'
+        }"
+      ></dxi-item>
+
+      <dxi-item
+        dataField="exerciseNamee"
+        [editorOptions]="{ placeholder: 'Enter exercise name' }"
+      ></dxi-item>
+
+      <dxi-item
+        dataField="exerciseCode"
+        editorType="dxNumberBox"
+        [editorOptions]="{
+          placeholder: 'Enter exercise code',
+          showSpinButtons: true,
+          min: 1000,
+          max: 9999
+        }"
+      ></dxi-item>
+
+      <dxi-item
+        dataField="dateAdded"
+        editorType="dxDateBox"
+        [editorOptions]="{
+          type: 'date',
+          displayFormat: 'dd/MM/yyyy',
+          placeholder: 'Select a date'
+        }"
+      ></dxi-item>
+
+      <dxi-item
+        dataField="isActive"
+        editorType="dxCheckBox"
+        [editorOptions]="{ text: 'Is Active' }"
+      ></dxi-item>
+    </dxo-form> -->
+    <dxo-form 
+    [colCount]="1">
+  <dxi-item
+    dataField="exerciseTypeId"
+    editorType="dxSelectBox"
+    [editorOptions]="{
+      dataSource: exerciseTypes,
+      valueExpr: 'exerciseTypeId',
+      displayExpr: 'exerciseTypeName'
+    }"
+    [validationRules]="[
+      { type: 'required', message: 'Exercise Type is required' }
+    ]"
+  ></dxi-item>
+
+  <dxi-item
+    dataField="exerciseNamee"
+    [editorOptions]="{ placeholder: 'Enter exercise name' }"
+    [validationRules]="[
+      { type: 'required', message: 'Exercise Name is required' }
+    ]"
+  ></dxi-item>
+
+  <dxi-item
+    dataField="exerciseCode"
+    editorType="dxNumberBox"
+    [editorOptions]="{
+      placeholder: 'Enter exercise code',
+      showSpinButtons: true,
+      min: 1000,
+      max: 9999
+    }"
+    [validationRules]="[
+      { type: 'required', message: 'Exercise Code is required' },
+      { type: 'range', min: 1000, max: 9999, message: 'Code must be 4 digits' }
+    ]"
+  ></dxi-item>
+
+  <dxi-item
+    dataField="dateAdded"
+    editorType="dxDateBox"
+    [editorOptions]="{
+      type: 'date',
+      displayFormat: 'dd/MM/yyyy',
+      placeholder: 'Select a date'
+    }"
+    [validationRules]="[
+      { type: 'required', message: 'Date is required' }
+    ]"
+  ></dxi-item>
+
+  <dxi-item
+    dataField="isActive"
+    editorType="dxCheckBox"
+    [editorOptions]="{ text: 'Is Active' }"
+  ></dxi-item>
+</dxo-form>
+
+  </dxo-editing>
+</dx-data-grid>

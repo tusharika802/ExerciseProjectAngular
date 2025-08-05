@@ -1,10 +1,31 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+  templateUrl: './app.component.html'
 })
 export class AppComponent {
-  title = 'exerciseprojectangular';
+  exerciseTypeButtonOptions: any;
+  exerciseDisplayButtonOptions: any;
+
+  constructor(private router: Router) {
+    this.exerciseTypeButtonOptions = {
+      text: 'Exercise Type',
+      type: 'default',
+      stylingMode: 'contained',
+      onClick: () => this.navigate('exercisetype')
+    };
+
+    this.exerciseDisplayButtonOptions = {
+      text: 'Exercise Display',
+      type: 'default',
+      stylingMode: 'contained',
+      onClick: () => this.navigate('exercisedisplay')
+    };
+  }
+
+  navigate(path: string) {
+    this.router.navigate([path]);
+  }
 }

@@ -1,0 +1,29 @@
+<dx-tag-box
+  [items]="allExercises"
+  displayExpr="displayText"
+  valueExpr="exerciseNameId"
+  [(value)]="selectedExerciseIds"
+  [multiline]="false"
+  [showSelectionControls]="true"
+  [searchEnabled]="true"
+  [grouped]="true"
+  [groupTemplate]="'group'"
+  [itemTemplate]="'item'"
+  [dataSource]="{ store: allExercises, group: 'group' }"
+  placeholder="Select exercises..."
+  (onValueChanged)="onTagBoxValueChanged($event)"
+>
+  <div *dxTemplate="let groupData of 'group'">
+    <strong>{{ groupData.key }}</strong>
+  </div>
+
+  <div *dxTemplate="let item of 'item'">
+    {{ item.displayText }}
+  </div>
+</dx-tag-box>
+<dx-button
+  text="Save"
+  type="success"
+  icon="save"
+  (onClick)="saveSelectedExercises()"
+></dx-button>
