@@ -8,6 +8,7 @@ import { ExercisetypeComponent } from './exercisetype/exercisetype.component';
 import { ExercisedisplayComponent } from './exercisedisplay/exercisedisplay.component';
 import { HttpClientModule } from '@angular/common/http';
 import dxSelectBox from 'devextreme/ui/select_box';
+import { API_BASE_URL, ExerciseNameClient, ExerciseTypeClient } from './ApiBase';
 
 @NgModule({
   declarations: [
@@ -30,7 +31,14 @@ import dxSelectBox from 'devextreme/ui/select_box';
     DxTagBoxModule,
     
     ],
-  providers: [],
+providers: [
+  ExerciseNameClient,
+  ExerciseTypeClient, // ← Add this line
+  {
+    provide: API_BASE_URL,
+    useValue: 'https://localhost:7010'
+  }
+],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

@@ -9,26 +9,21 @@
 
 import { mergeMap as _observableMergeMap, catchError as _observableCatch } from 'rxjs/operators';
 import { Observable, from as _observableFrom, throwError as _observableThrow, of as _observableOf } from 'rxjs';
-import { Injectable, Inject, Optional, InjectionToken } from '@angular/core';
+import { Injectable, Inject, Optional,  InjectionToken } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpResponse, HttpResponseBase } from '@angular/common/http';
 
-export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL');
+export const API_BASE_URL = new InjectionToken('API_BASE_URL');
 export class ApiBase {
-  authToken = '';
-  protected constructor() {
-  }
-  
-  setAuthToken(token: string) {
-      this.authToken = token;
-  }
+  constructor() {}
 
   protected transformOptions(options: any): Promise<any> {
-    options.headers = options.headers.append('authorization', `Bearer ${this.authToken}`);
+    // No authorization header added
     return Promise.resolve(options);
   }
 }
+
 @Injectable()
-export class ExeciseNameClient extends ApiBase {
+export class ExerciseNameClient extends ApiBase {
     private http: HttpClient;
     private baseUrl: string;
     protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
@@ -342,7 +337,7 @@ export class ExerciseTypeClient extends ApiBase {
         this.baseUrl = baseUrl ?? "https://localhost:7010";
     }
 
-    getExerciseTypes(): Observable<FileResponse> {
+    getExerciseTypes(): Observable<ExerciseTypeDto[]> {
         let url_ = this.baseUrl + "/api/ExerciseType";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -350,7 +345,7 @@ export class ExerciseTypeClient extends ApiBase {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Accept": "application/octet-stream"
+                "Accept": "application/json"
             })
         };
 
@@ -363,31 +358,34 @@ export class ExerciseTypeClient extends ApiBase {
                 try {
                     return this.processGetExerciseTypes(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<ExerciseTypeDto[]>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<ExerciseTypeDto[]>;
         }));
     }
 
-    protected processGetExerciseTypes(response: HttpResponseBase): Observable<FileResponse> {
+    protected processGetExerciseTypes(response: HttpResponseBase): Observable<ExerciseTypeDto[]> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(ExerciseTypeDto.fromJS(item));
             }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+            else {
+                result200 = null as any;
+            }
+            return _observableOf(result200);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -688,6 +686,58 @@ export interface IExerciseNameDto {
     exerciseTypeId: number;
     exerciseTypeName?: string;
     dateAdded: Date;
+}
+
+export class ExerciseTypeDto implements IExerciseTypeDto {
+    exerciseTypeId?: number;
+    exerciseTypeName?: string;
+    exercises?: ExerciseNameDto[];
+
+    constructor(data?: IExerciseTypeDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.exerciseTypeId = _data["exerciseTypeId"];
+            this.exerciseTypeName = _data["exerciseTypeName"];
+            if (Array.isArray(_data["exercises"])) {
+                this.exercises = [] as any;
+                for (let item of _data["exercises"])
+                    this.exercises!.push(ExerciseNameDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): ExerciseTypeDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ExerciseTypeDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["exerciseTypeId"] = this.exerciseTypeId;
+        data["exerciseTypeName"] = this.exerciseTypeName;
+        if (Array.isArray(this.exercises)) {
+            data["exercises"] = [];
+            for (let item of this.exercises)
+                data["exercises"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IExerciseTypeDto {
+    exerciseTypeId?: number;
+    exerciseTypeName?: string;
+    exercises?: ExerciseNameDto[];
 }
 
 export class SelectedExerciseDto implements ISelectedExerciseDto {

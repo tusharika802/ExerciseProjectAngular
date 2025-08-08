@@ -6,7 +6,7 @@ import { ExerciseName } from './exercisename';
 import { ExerciseTypeGroup } from './exercisetypegroup';
 import { SelectedExercise } from './selectedexercise';
 
-
+      
 
 @Injectable({
   providedIn: 'root'
